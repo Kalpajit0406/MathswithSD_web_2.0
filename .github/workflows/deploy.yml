@@ -63,22 +63,30 @@ jobs:
   deploy-digitalocean:
     name: Deploy to DigitalOcean Droplet
     needs: ci
-    if: github.event_name != 'pull_request' && secrets.DO_HOST != ''
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    env:
+      DO_HOST: ${{ secrets.DO_HOST }}
     steps:
+      - name: Check DigitalOcean configuration
+        if: env.DO_HOST == ''
+        run: echo "DO_HOST secret not set; skipping DigitalOcean deployment."
+
       - name: Setup SSH key
+        if: env.DO_HOST != ''
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.DO_SSH_KEY }}
 
       - name: Add droplet host key
+        if: env.DO_HOST != ''
         run: |
           mkdir -p ~/.ssh
           ssh-keyscan -H "${{ secrets.DO_HOST }}" >> ~/.ssh/known_hosts
 
       - name: Pull, build, and restart server on DigitalOcean
+        if: env.DO_HOST != ''
         env:
-          DO_HOST: ${{ secrets.DO_HOST }}
           DO_USER: ${{ secrets.DO_USER || 'root' }}
           DO_APP_DIR: ${{ secrets.DO_APP_DIR || '/root/MathswithSD_web_2.0' }}
         run: |
