@@ -10,3 +10,6 @@ desktop.ini
 *.ini
 
 
+
+# Local Netlify folder
+.netlify
